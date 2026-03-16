@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    
+    <script>
+        const currentUser = localStorage.getItem('currentUser');
+        if (!currentUser) {
+            window.location.href = 'login.html';
+        }
+        function handleLogout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'login.html';
+        }
+    </script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <nav>
+            <h2><i class="fas fa-paper-plane"></i>Email Records</h2>
+           <div class="nav-actions">
+    <div style="margin-right: 20px;">
+        <button onclick="switchView('inbox')" id="btnInbox" class="action-btn" style="background: var(--primary); color: white; border:none; padding: 6px 12px; border-radius: 4px; cursor: pointer; opacity: 1;">
+            <i class="fas fa-inbox"></i> Inbox
+        </button>
+        <button onclick="switchView('trash')" id="btnTrash" class="action-btn" style="background: transparent; color: var(--text-muted); border: 1px solid var(--text-muted); padding: 6px 12px; border-radius: 4px; cursor: pointer;">
+            <i class="fas fa-trash"></i> Trash Bin
+        </button>
+    </div>
+
+    <div class="toggle-wrapper">
+        <input type="checkbox" id="dark-mode" style="cursor: pointer;">
+        <label for="dark-mode" style="font-size: 0.9rem; cursor: pointer; color: var(--text-muted);">Dark Mode</label>
+    </div>
+    <a href="#" onclick="handleLogout()" class="logout-btn">
+        Logout <i class="fas fa-sign-out-alt"></i>
+    </a>
+</div>
+        </nav>
+
+        <div class="controls-bar">
+            <div class="search-wrapper">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Search sender, subject, or content...">
+            </div>
+            <button onclick="loadTableData()" class="action-btn" style="background-color: #28a745; color: white; padding: 8px 15px; border: none; border-radius: 4px; cursor: pointer;">
+                <i class="fas fa-sync"></i> Refresh / Fetch New Emails
+            </button>
+        </div>
+
+        <div class="table-card">
+            <table id="emailTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Sr.no</th>
+                        <th>Sender</th>
+                        <th>Email</th>
+                        <th>Subject</th>
+                        <th>Body</th>
+                        <th>Attachment</th>
+                        <th>Date</th>
+                        <th>Inword No.</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Data will be loaded here -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination">
+            <button id="prevBtn" onclick="changePage(-1)">Previous</button>
+            <span>Page <strong id="pageNumber">1</strong> of <strong id="totalPages">5</strong></span>
+            <button id="nextBtn" onclick="changePage(1)">Next</button>
+        </div>
+    </div>
+
+    <!-- Email Content Modal -->
+    <div id="myModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">×</span>
+            <h3 id="modalTitle" style="margin-top:0; color:var(--primary);">Email Content</h3>
+            <div style="background: var(--bg-body); padding: 15px; border-radius: 8px; max-height: 300px; overflow-y: auto;">
+                <pre id="modalContent" style="white-space: pre-wrap; font-family: inherit; margin: 0; color: var(--text-main);"></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reply Modal -->
+    <div id="replyModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeReplyModal()">×</span>
+            <h3 style="margin-top:0; color:var(--primary);">Reply to Email</h3>
+            
+            <div style="margin-bottom: 15px; background: var(--bg-body); padding: 12px; border-radius: 8px;">
+                <p style="margin: 5px 0; color: var(--text-main); font-size: 0.9rem;">
+                    <strong>To:</strong> <span id="replyRecipient" style="color: var(--primary);"></span>
+                </p>
+                <p style="margin: 5px 0; color: var(--text-main); font-size: 0.9rem;">
+                    <strong>Subject:</strong> <span id="replySubject" style="color: var(--text-main);"></span>
+                </p>
+            </div>
+            
+            <!-- Reply History -->
+            <div id="replyHistorySection" class="reply-history" style="display: none;">
+                <i class="fas fa-history"></i>
+                <span id="replyHistoryContent"></span>
+                <a href="#" onclick="showFullReplyHistory(event)" style="margin-left: 10px; font-size: 0.8rem; color: var(--primary); text-decoration: none;">
+                    View all replies
+                </a>
+            </div>
+            
+            <textarea id="replyText" rows="6" placeholder="Write your response here..."></textarea>
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px;">
+                <div style="color: var(--text-muted); font-size: 0.85rem; display: flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-info-circle"></i> Reply will be sent to original sender
+                </div>
+                <button class="reply-btn-main" onclick="sendReply()">
+                    <i class="fas fa-paper-plane"></i> Send Reply
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="emails.js"></script>
+</body>
+</html>
+
